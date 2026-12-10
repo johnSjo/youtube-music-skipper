@@ -22,17 +22,30 @@ Unpacked extensions don't sync between machines, so repeat this on each one.
 
 ## Use
 
-Nothing to click. Tracks uploaded on or after the cutoff are skipped a moment
-after they start, including ones you pick yourself. Disable the extension to
-play a newer one.
+Tracks uploaded on or after the cutoff are skipped after 3 seconds of playing,
+including ones you pick yourself. A small banner counts down with two buttons:
+
+- **Keep this one** plays that track (until you close the tab). Like it to keep
+  it for good: liked tracks are never skipped.
+- **Pause 30 min** turns skipping off for 30 minutes. A banner shows until it
+  expires, with a **Resume** button.
+
+Paused playback doesn't count towards the 3 seconds.
+
+Every skip is logged (title, author, upload date, link) to the DevTools console
+and to `localStorage`. To review it:
+
+```js
+console.table(JSON.parse(localStorage.ytMusicSkipperLog));
+```
 
 To change the cutoff, edit `CUTOFF` in `content.js` and reload the extension.
 
 ## How it works
 
 `content.js` runs on `music.youtube.com` and `www.youtube.com`. When the video
-changes, it reads the upload date from the player response and clicks Next if
-the date is on or after the cutoff.
+changes, it reads the upload date from the player response and moves to the
+next track if the date is on or after the cutoff and the track isn't liked.
 
 It depends on undocumented player internals, so a YouTube update could break
 it. If nothing is skipped, the player response or the Next button selector has
