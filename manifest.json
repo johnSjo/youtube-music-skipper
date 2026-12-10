@@ -6,7 +6,7 @@
   "content_scripts": [
     {
       "matches": ["https://music.youtube.com/*", "https://www.youtube.com/*"],
-      "js": ["content.js"],
+      "js": ["toast-styles.js", "content.js"],
       "run_at": "document_idle",
       "world": "MAIN"
     }
