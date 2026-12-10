@@ -7,6 +7,8 @@
 
 const CUTOFF = '2025-01-01'; // ISO dates compare correctly as plain strings
 const POLL_MS = 500;
+const LOG_KEY = 'ytMusicSkipperLog';
+const LOG_MAX = 500; // keep only the most recent skips
 
 let lastCheckedVideoId = null;
 
@@ -31,9 +33,24 @@ function skipTrack() {
     ?.click();
 }
 
+function logSkip(entry) {
+  console.log('[YT Music Skipper] skipped', entry);
+
+  // Persist so the log survives reloads. localStorage is per origin, so
+  // music.youtube.com and www.youtube.com keep separate logs.
+  try {
+    const log = JSON.parse(localStorage.getItem(LOG_KEY) ?? '[]');
+    log.push(entry);
+    localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(-LOG_MAX)));
+  } catch {
+    // Storage unavailable or full: the console line above is still there.
+  }
+}
+
 setInterval(() => {
   const player = document.getElementById('movie_player');
-  const videoId = player?.getVideoData?.().video_id;
+  const videoData = player?.getVideoData?.();
+  const videoId = videoData?.video_id;
 
   if (!videoId || videoId === lastCheckedVideoId) {
     return;
@@ -48,6 +65,14 @@ setInterval(() => {
   lastCheckedVideoId = videoId;
 
   if (uploadDate >= CUTOFF) {
+    logSkip({
+      skippedAt: new Date().toISOString(),
+      title: videoData.title,
+      author: videoData.author,
+      uploadDate,
+      videoId,
+      url: `https://www.youtube.com/watch?v=${videoId}`,
+    });
     skipTrack();
   }
 }, POLL_MS);
