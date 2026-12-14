@@ -1,5 +1,5 @@
-// Skips any track uploaded on or after CUTOFF, unless it is liked, kept, or the
-// skipper is paused. To change the cutoff, edit it here and reload the
+// Skips any track uploaded on or after CUTOFF, unless it is liked, from a
+// channel you subscribe to, kept, or the skipper is paused. To change the cutoff, edit it here and reload the
 // extension at brave://extensions.
 //
 // Runs in the page's own JS context ("world": "MAIN" in manifest.json) because
@@ -22,9 +22,10 @@
   // A track past the cutoff must have been *playing* this long before it is
   // skipped. Paused time does not count. This is the window to press "Keep".
   const COUNTDOWN_MS = 3000;
-  // The like button can show the previous track's state, or not exist yet. If it
-  // never shows up (e.g. YouTube changed its markup), treat the track as not
-  // liked after this much playing time so skipping keeps working.
+  // The like and subscribe buttons can show the previous track's state, or not
+  // exist yet. If one never shows up (e.g. YouTube changed its markup), treat
+  // the track as not liked / not subscribed after this much playing time so
+  // skipping keeps working.
   const LIKE_GIVE_UP_MS = 5000;
   // Ticks can arrive late (throttled tabs); never credit more than this per tick.
   const MAX_TICK_CREDIT_MS = 1000;
@@ -60,6 +61,29 @@
       ?.getAttribute('aria-pressed');
 
     return pressed ? pressed === 'true' : null;
+  }
+
+  // true / false for the channel's subscribe button under the video, null when
+  // the button is not on the page yet. Old markup sets a `subscribed` attribute
+  // on the renderer. The newer view model has no such attribute, so there the
+  // button's label is checked (its text is "Subscribe" until you subscribe, then
+  // it changes), which depends on the page language being English.
+  function isSubscribed() {
+    const renderer = document.querySelector('#owner ytd-subscribe-button-renderer');
+
+    if (renderer) {
+      return renderer.hasAttribute('subscribed');
+    }
+
+    const button = document.querySelector('#owner yt-subscribe-button-view-model button');
+
+    if (!button) {
+      return null;
+    }
+
+    const label = (button.getAttribute('aria-label') || button.textContent).trim();
+
+    return /^(subscribed|unsubscribe)/i.test(label);
   }
 
   // Player states: 1 playing, 2 paused, 3 buffering, -1 not started. If the API
@@ -309,10 +333,14 @@
     }
 
     const liked = isLiked();
+    const subscribed = isSubscribed();
+    const stillLoading = liked === null || subscribed === null;
 
+    // A liked or subscribed track is kept, so there is no need to wait for the
+    // other button in that case.
     if (
       pending.playedMs < COUNTDOWN_MS ||
-      (liked === null && pending.playedMs < LIKE_GIVE_UP_MS)
+      (!liked && !subscribed && stillLoading && pending.playedMs < LIKE_GIVE_UP_MS)
     ) {
       return {
         mode: 'countdown',
@@ -325,8 +353,10 @@
 
     lastCheckedVideoId = videoId;
 
-    if (liked) {
-      console.log('[YT Music Skipper] kept (liked)', videoData.title, uploadDate);
+    if (liked || subscribed) {
+      const reason = liked ? 'liked' : 'subscribed';
+
+      console.log(`[YT Music Skipper] kept (${reason})`, videoData.title, uploadDate);
       return null;
     }
 

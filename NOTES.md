@@ -100,3 +100,20 @@ contain `2025-01-01`. Changing the cutoff leaves the other two stale.
 - **Why not acting:** not discussed to a decision, so on hold.
 - **Possible fix:** drop the date from the manifest description. The README can
   keep it, since it already says to edit `CUTOFF`.
+
+## Subscribe button can show the previous channel's state
+
+`isSubscribed()` reads the subscribe button once, at the end of the 3 s
+countdown, the same way the like state is read. If the page is slow, the button
+may still show the previous video's channel, so a video is wrongly kept
+(previous channel subscribed) or wrongly skipped (this one subscribed).
+
+Also, the newer button markup is detected by its label ("Subscribed"), so it
+only works with YouTube set to English.
+
+- **Why not acting:** worked in testing, and 3 s is usually enough.
+- **Revisit when:** a subscribed channel's video gets skipped, or a video from
+  an unsubscribed channel is kept, or you switch YouTube to another language.
+- **Possible fix:** compare the button's channel link with
+  `videoDetails.channelId` from the player response, which fixes both the stale
+  state and the language dependence.

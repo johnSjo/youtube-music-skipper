@@ -31,6 +31,8 @@ including ones you pick yourself. A small banner counts down with two buttons:
 - **Pause 30 min** turns skipping off for 30 minutes. A banner shows until it
   expires, with a **Resume** button.
 
+Videos from channels you subscribe to are never skipped, just like liked ones.
+
 Paused playback doesn't count towards the 3 seconds.
 
 Every skip is logged (title, author, upload date, link) to the DevTools console
