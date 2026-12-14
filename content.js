@@ -29,6 +29,7 @@
   // Ticks can arrive late (throttled tabs); never credit more than this per tick.
   const MAX_TICK_CREDIT_MS = 1000;
 
+  // See NOTES.md ("Slow skip can cause a second skip") before changing this.
   const SKIP_RETRY_MS = 1500;
   const SKIP_MAX_ATTEMPTS = 3;
 

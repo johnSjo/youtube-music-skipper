@@ -48,6 +48,10 @@ When the video changes, `content.js` reads the upload date from the player
 response and moves to the next video if the date is on or after the cutoff and
 the video isn't liked.
 
+It assumes you block ads (for example with Brave Shields). During an ad the
+player reports "playing", so the countdown could run out before your video
+starts.
+
 It depends on undocumented player internals, so a YouTube update could break
 it. If nothing is skipped, the player response or the Next button selector has
 probably changed.
