@@ -210,12 +210,27 @@ function formatTime(timestamp) {
   });
 }
 
+// Keep the banner inside the fullscreen element while there is one, otherwise
+// fullscreen hides it. Runs every tick because fullscreen can start or end
+// while the banner content is unchanged.
+function placeToast() {
+  const parent = document.fullscreenElement ?? document.body;
+
+  if (toast.host.parentElement !== parent) {
+    parent.append(toast.host);
+  }
+}
+
 function render(view) {
   const key = view
     ? JSON.stringify([view.mode, view.videoId, view.secondsLeft, view.until])
     : '';
 
   if (key === renderedKey) {
+    if (view && toast) {
+      placeToast();
+    }
+
     return;
   }
 
@@ -231,11 +246,7 @@ function render(view) {
 
   toast ??= createToast();
 
-  const parent = document.fullscreenElement ?? document.body;
-
-  if (toast.host.parentElement !== parent) {
-    parent.append(toast.host);
-  }
+  placeToast();
 
   const isCountdown = view.mode === 'countdown';
 
