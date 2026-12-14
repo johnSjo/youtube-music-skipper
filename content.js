@@ -45,18 +45,9 @@ function getUploadDate(player, videoId) {
   return date ? date.slice(0, 10) : null;
 }
 
-// true / false when the like state is readable, null when the button is not on
-// the page yet. YouTube Music exposes it as a like-status attribute, regular
-// YouTube as aria-pressed on the like button.
+// true / false from aria-pressed on the like button, null when the button is
+// not on the page yet.
 function isLiked() {
-  const musicStatus = document
-    .querySelector('ytmusic-player-bar ytmusic-like-button-renderer')
-    ?.getAttribute('like-status');
-
-  if (musicStatus) {
-    return musicStatus === 'LIKE';
-  }
-
   const pressed = document
     .querySelector('like-button-view-model button')
     ?.getAttribute('aria-pressed');
@@ -103,10 +94,7 @@ function setPausedUntil(until) {
 }
 
 function clickNextButton() {
-  // YouTube Music and regular YouTube use different Next buttons.
-  document
-    .querySelector('ytmusic-player-bar .next-button, .ytp-next-button')
-    ?.click();
+  document.querySelector('.ytp-next-button')?.click();
 }
 
 // Odd attempts use the player API, even attempts click the button, so if one
@@ -124,8 +112,7 @@ function logSkip(entry) {
 
   console.log(`[YT Music Skipper] ${label}`, entry);
 
-  // Persist so the log survives reloads. localStorage is per origin, so
-  // music.youtube.com and www.youtube.com keep separate logs.
+  // Persist so the log survives reloads.
   try {
     const log = JSON.parse(localStorage.getItem(LOG_KEY) ?? '[]');
     log.push(entry);

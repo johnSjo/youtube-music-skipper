@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "YouTube Music Skipper",
   "version": "1.2.1",
-  "description": "Skips tracks on YouTube Music that were uploaded on or after 2025-01-01.",
+  "description": "Skips YouTube videos that were uploaded on or after 2025-01-01.",
   "content_scripts": [
     {
-      "matches": ["https://music.youtube.com/*", "https://www.youtube.com/*"],
+      "matches": ["https://www.youtube.com/*"],
       "js": ["toast-styles.js", "content.js"],
       "run_at": "document_idle",
       "world": "MAIN"

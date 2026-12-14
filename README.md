@@ -1,7 +1,8 @@
 # YouTube Music Skipper
 
-A tiny Chromium extension that skips YouTube and YouTube Music videos uploaded
-on or after **2025-01-01**.
+A tiny Chromium extension that skips YouTube videos uploaded on or after
+**2025-01-01**. It runs on `www.youtube.com` only; YouTube Music is not
+supported.
 
 ## Why
 
@@ -43,9 +44,9 @@ To change the cutoff, edit `CUTOFF` in `content.js` and reload the extension.
 
 ## How it works
 
-`content.js` runs on `music.youtube.com` and `www.youtube.com`. When the video
-changes, it reads the upload date from the player response and moves to the
-next track if the date is on or after the cutoff and the track isn't liked.
+When the video changes, `content.js` reads the upload date from the player
+response and moves to the next video if the date is on or after the cutoff and
+the video isn't liked.
 
 It depends on undocumented player internals, so a YouTube update could break
 it. If nothing is skipped, the player response or the Next button selector has
